@@ -68,7 +68,10 @@ await runBars({
       if (fill.side === 'buy' && fill.client_id.startsWith('core-')) coreQty += q;
       else if (fill.side === 'buy' && fill.client_id.startsWith('sat-b')) {
         satQty += q;
-        lastSatBuyBar = fill.fill_bar;
+        // The fill arrives in this batch, so this batch's seq IS the fill
+        // bar's seq. (fill.fill_bar is a millisecond timestamp, not a seq;
+        // using it here blocked every later satellite buy.)
+        lastSatBuyBar = batch.seq;
       } else if (fill.side === 'sell' && fill.client_id.startsWith('sat-s')) satQty -= q;
     }
 
